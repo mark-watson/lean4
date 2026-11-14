@@ -1,0 +1,62 @@
+name = "lean4_experiments"
+defaultTargets = [
+  "AppleSystemModel",
+  "Autograd",
+  "Bayes",
+  "BM25",
+  "Gemini",
+  "Hopfield",
+  "Lightpanda",
+  "Ollama",
+  "Search",
+  "Sparql",
+  "Summarizer",
+  "SymbolicMath",
+  "TripleStore",
+  "VectorStore",
+]
+
+# Each example is a standalone program with its own `main`.
+# Build all with `lake build`, run one with `lake exe <name>`.
+
+[[lean_exe]]
+name = "AppleSystemModel"
+
+[[lean_exe]]
+name = "Autograd"
+
+[[lean_exe]]
+name = "Bayes"
+
+[[lean_exe]]
+name = "BM25"
+
+[[lean_exe]]
+name = "Gemini"
+
+[[lean_exe]]
+name = "Hopfield"
+
+[[lean_exe]]
+name = "Lightpanda"
+
+[[lean_exe]]
+name = "Ollama"
+
+[[lean_exe]]
+name = "Search"
+
+[[lean_exe]]
+name = "Sparql"
+
+[[lean_exe]]
+name = "Summarizer"
+
+[[lean_exe]]
+name = "SymbolicMath"
+
+[[lean_exe]]
+name = "TripleStore"
+
+[[lean_exe]]
+name = "VectorStore"
