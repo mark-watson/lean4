@@ -4,6 +4,8 @@ My book *Little Bits of Common Lisp* collects short, complete Common Lisp progra
 
 Lean 4 is a functional programming language and a theorem prover. Most Lean books start with proofs. This one starts with programs. Each chapter lists one working file, explains the Lean features it uses, and shows the output.
 
+Dear reader, you have probably heard from Lean 4 as a system for mathematical proofs. This is not our purpose in this book! My interest in Lean as a programming language was inspired by reading this free book by David Thrane Christiansen on Lean [Functional Programming in Lean](https://lean-lang.org/functional_programming_in_lean/) that I recommend to you: short, sweet, and fascinating.
+
 You can read the chapters in any order. If you are new to Lean, read "A Short Tour of Lean 4" first.
 
 You can find my other books, software, and articles at <https://markwatson.com>. I have worked in the general field of AI since 1982.
