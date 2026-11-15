@@ -1,6 +1,6 @@
 # Introduction
 
-Every chapter in this book covers one Lean 4 file. Most files have fewer than 100 lines. Each chapter prints the whole program, explains how it works, shows a real run, and suggests changes you can try.
+Every chapter in this book covers one Lean 4 file except for the chapter “Making Stand Alone Programs With Lean 4” that is more complex. Most files have fewer than 100 lines. Each chapter prints the whole program, explains how it works, shows a real run, and suggests changes you can try.
 
 The programs use only the Lean standard library. You need no packages, and you can run each file with one command:
 
@@ -85,7 +85,3 @@ Chapter 20 lists the errors I hit while writing these programs. If a file does n
 `lean --run` interprets the file after it checks it, so a program starts slowly. Chapter 18 shows the compiled path with Lake, which matters when you run a program many times. Chapter 19 builds stand-alone programs that run with no Lean installed and shows how to call C code.
 
 The six network chapters all need `curl`, which macOS includes.
-
-## Two Common Lisp programs I left out
-
-The Common Lisp book has a web scraping chapter that uses an HTML parser, CSS selectors, and regular expressions. The Lean standard library has none of these, so I skipped that program. I also skipped the AppleScript chapter. Its content is AppleScript text, and a Lean version would add only the code that starts a process. Two chapters in this book already show that code.

@@ -8,7 +8,7 @@ Dear reader, you may have heard that Lean 4 is a system for mathematical proofs.
 
 You can read the chapters in any order. If you are new to Lean, read "A Short Tour of Lean 4" first.
 
-The chapters form three groups. Start with the tour and the eight pure programs, which need nothing but Lean: Bayesian inference, a triple store, BM25, a summarizer, a vector store, a Hopfield network, symbolic calculus, and automatic differentiation. The six chapters that follow call an external tool or service: Apple's on-device model, Lightpanda, Ollama, Gemini, SPARQL, and web search. The last four chapters cover Lake, stand-alone programs, common errors, and next steps.
+The chapters form three groups. Start with the tour and the eight pure programs, which need nothing but Lean: Bayesian inference, a triple store, BM25, a summarizer, a vector store, a Hopfield network, symbolic calculus, and automatic differentiation. The six chapters that follow call an external tool or service: Apple's on-device model, Lightpanda, Ollama, Gemini, SPARQL, and web search. The next four chapters cover Lake, stand-alone programs, common errors, and next steps. The last chapter, which has no code, surveys how people use Lean for mathematics, software verification, and AI.
 
 You need no Lean experience, though some functional programming helps. Every listing is an exact copy of a file that ran under Lean 4.35.0, so you get the output printed here. The helpers `fixed` and `run` repeat in several files on purpose: each file stands alone, so you can copy one without a project.
 

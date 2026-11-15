@@ -52,7 +52,7 @@ The standard library has the string functions the later chapters use:
 ```lean
 #eval "a,b,c".splitOn ","        -- ["a", "b", "c"]
 #eval "  x  ".trimAscii.toString -- "x"
-#eval "ab".startsWith "a"       -- true
+#eval "ab".startsWith "a"        -- true
 ```
 
 `splitOn` returns the pieces between each separator. `trimAscii` returns a slice, so `toString` copies it. `startsWith` returns a `Bool`. The Lightpanda and BM25 chapters use these calls.
@@ -75,7 +75,7 @@ def Point.norm (p : Point) : Float := (p.x * p.x + p.y * p.y).sqrt
 #eval ({ x := 3.0, y := 4.0 } : Point).norm   -- 5.000000
 ```
 
-I named the function `Point.norm`, so I can call it as `p.norm` on any `Point`.
+By naming the function `Point.norm`, we can call it as `p.norm` on any `Point`.
 
 ## Type classes and instances
 
@@ -115,7 +115,7 @@ Try this: add `Point2.flip` and call it on `(3, 4)`.
 
 ## Coercions
 
-`Coe` tells Lean how to convert one type to another when the expected type differs. The triple store uses it to turn a string into a `Term`:
+`Coe` tells Lean how to convert one type to another when the expected type differs. In a later chapter on triple store we use `coe` to turn a string into a `Term`. Here are a few simpler examples:
 
 ```lean
 structure Celsius where
@@ -245,7 +245,7 @@ Lean has several number types, and it never converts between them for you.
 #eval 2 - 5             -- 0
 ```
 
-A number literal with no other hint is a `Nat`. Division on `Nat` drops the remainder, and subtraction on `Nat` stops at zero. `(7 : Rat)` is a type ascription: it tells Lean which type the literal has. `Int` has negative numbers, `Rat` has exact fractions, and `Float` is a 64-bit floating point number.
+A number literal with no other hint is a `Nat`. Division on `Nat` drops the remainder, and subtraction on `Nat` stops at zero. `(7 : Rat)` is a type ascription: it tells Lean which type the literal has. `Int` has negative numbers, `Rat` has exact fractions, and `Float` is a 64-bit floating point number. Note, dear reader, that a Type `ascription` is a programming language construct that allows a developer to explicitly specify the expected type of a sub-expression inline, instructing the compiler to treat or validate that specific expression as having the given type.
 
 To convert, call a function: `n.toFloat` for a `Nat`, `Float.ofInt i` for an `Int`. You will see these calls in most of the programs.
 
