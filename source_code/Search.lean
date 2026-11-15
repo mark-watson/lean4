@@ -11,8 +11,14 @@ structure Hit where
 instance : ToString Hit where
   toString h := s!"{h.title}\n  {h.url}\n  {h.text}\n"
 
+-- --fail-with-body makes curl exit nonzero on an HTTP error
+-- status but still print the body, which holds the API's message.
 def curlJson (args : Array String) : IO Json := do
-  let out ← IO.Process.output { cmd := "curl", args := #["-s"] ++ args }
+  let out ← IO.Process.output {
+    cmd := "curl", args := #["-sS", "--fail-with-body"] ++ args }
+  if out.exitCode != 0 then
+    throw (IO.userError
+      s!"curl exited with {out.exitCode}: {out.stderr}{out.stdout}")
   match Json.parse out.stdout with
   | .ok json => return json
   | .error err =>

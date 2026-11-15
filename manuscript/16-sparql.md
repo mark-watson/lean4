@@ -29,7 +29,7 @@ def parseRows (raw : String) : Except String (List Row) := do
       return (var, ← (← binding.getObjVal? "value").getStr?)
 
 def sparql (endpoint query : String) : IO (List Row) := do
-  let raw ← run "curl" #["-s", "-G", endpoint,
+  let raw ← run "curl" #["-sS", "-G", endpoint,
     "-H", "Accept: application/sparql-results+json",
     "-A", "Sparql.lean/1.0 (Lean 4 example)",
     "--data-urlencode", s!"query={query}"]
@@ -84,7 +84,7 @@ def main : IO Unit := do
 
 SPARQL endpoints define these prefixes themselves, so a query can use `dbr:Bill_Gates` without a `PREFIX` line. Another endpoint may use different prefixes; add `PREFIX` lines when it does.
 
-`parseRows` keeps only `value`. A typed literal also carries `type` and `datatype`, and a label carries `xml:lang`, so dates and language tags become plain strings. Add those fields to `Row` when the type matters.
+`parseRows` keeps only `value`. A typed literal also has `type` and `datatype`, and a label has `xml:lang`, so dates and language tags become plain strings. Add those fields to `Row` when the type matters.
 
 ## Lean 4 Notes
 
@@ -112,4 +112,4 @@ $ lean --run Sparql.lean
 
 Change the queries in `main`. The triple store chapter matches patterns against a list in memory. A SPARQL endpoint does the same matching against billions of triples. To use a third endpoint, add a function like `dbpedia` with its URL.
 
-Public endpoints impose timeouts and rate limits. Keep queries small, add `LIMIT`, and send a User-Agent that names your program, as `sparql` does. A query that scans millions of triples may time out even when it is correct. Try this: add `OPTIONAL`, `ORDER BY`, and `LIMIT` to a query, then compare the rows with the triple store query.
+Public endpoints set timeouts and rate limits. Keep queries small, add `LIMIT`, and send a User-Agent that names your program, as `sparql` does. A query that scans millions of triples may time out even when it is correct. Try this: add `OPTIONAL`, `ORDER BY`, and `LIMIT` to a query, then compare the rows with the triple store query.

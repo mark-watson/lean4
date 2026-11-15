@@ -8,47 +8,46 @@ Dear reader, you may have heard that Lean 4 is a system for mathematical proofs.
 
 You can read the chapters in any order. If you are new to Lean, read "A Short Tour of Lean 4" first.
 
-The chapters fall into three groups. Start with the tour and the eight pure programs, which need nothing but Lean: Bayesian inference, a triple store, BM25, a summarizer, a vector store, a Hopfield network, symbolic calculus, and automatic differentiation. The six chapters that follow call an external tool or service: Apple's on-device model, Lightpanda, Ollama, Gemini, SPARQL, and web search. The last three chapters cover Lake, common errors, and next steps.
+The chapters form three groups. Start with the tour and the eight pure programs, which need nothing but Lean: Bayesian inference, a triple store, BM25, a summarizer, a vector store, a Hopfield network, symbolic calculus, and automatic differentiation. The six chapters that follow call an external tool or service: Apple's on-device model, Lightpanda, Ollama, Gemini, SPARQL, and web search. The last four chapters cover Lake, stand-alone programs, common errors, and next steps.
 
-No Lean experience is needed, though some experience with functional programming helps. Every listing is an exact copy of a file that ran under Lean 4.35.0, so the output printed here is what you get. The helpers `fixed` and `run` repeat in several files on purpose: each file stands alone, so you can copy one without a project.
+You need no Lean experience, though some functional programming helps. Every listing is an exact copy of a file that ran under Lean 4.35.0, so you get the output printed here. The helpers `fixed` and `run` repeat in several files on purpose: each file stands alone, so you can copy one without a project.
 
 You can find my other books, software, and articles at <https://markwatson.com>. I have worked in the general field of AI since 1982.
 
 ## What’s Up With Lean 4?
 
-Dear reader, I thought that we might start by comparing Lean 4 with Python:
+Dear reader, let's start by comparing Lean 4 with Python.
 
 ### A program is also a claim (Lean) vs. a program is an instruction (Python)
 
-Lean lives inside the Curry–Howard correspondence: a term of type `T` is a proof of `T`. Writing `estimatePi` isn't just "make the machine print a number"; it's constructing an object the kernel will accept. The type checker is not a linter; it is an authority. Python's philosophy is the opposite: code is a message to the interpreter and to the next human reader, and its meaning is established by *running* it. In Python, correctness is discovered empirically; in Lean, correctness is asserted up front and the compiler refuses to proceed until you've justified it.
+Lean uses the Curry–Howard correspondence: when a type states a claim, a term of that type is a proof of the claim. The `example` lines in the Hopfield and symbolic math chapters are such claims, and the file does not compile if one is false. The type checker does not warn; it rejects. In Python you learn what code means by running it, and you find errors by testing. In Lean you state what is true up front, and the compiler stops until you justify it.
 
 ### Totality vs. partiality
 
-Lean will not accept a function it cannot prove terminates. That is why our `arctanSeries` needed a `remaining` counter that structurally decreases, so the `k`-increasing loop had to be re-expressed for the kernel to see a well-founded measure. Python has no such obligation: `while True:` is legal, and an infinite loop is a runtime problem, not a type error.
+Lean accepts a recursive function only if it can show that the function stops, or if you mark it `partial`. That is why `query` in the triple store chapter recurses on the rest of its pattern list, and `Poly.deriv` in the symbolic math chapter counts down a `Nat`. Python has no such rule: `while True:` is legal, and an infinite loop is a run-time bug, not a type error.
 
-This is a deep design difference, not a nuisance. Totality pushes you toward folds, structural recursion, and induction-shaped code: the same shapes that make proofs easy. Python's freedom pushes you toward mutable state, sentinel loops, and exceptions. Lean's friction is *where the guarantees live*; Python's frictionlessness is *where the iteration speed lives*.
+This is a design choice, not a nuisance. The rule pushes you toward folds, structural recursion, and code that follows the steps of an induction proof, the same kind of code that makes proofs easy. Python pushes you toward mutable state, sentinel loops, and exceptions. Lean's extra checks give you guarantees; Python's lack of them lets you try ideas fast.
 
 ### Purity and explicit effects
 
-In Lean, pure functions are the default and `IO` is a marked type; effects are visible in the signature. In Python, everything is implicitly effectual and mutable: a function can print, mutate a global, and raise, and its signature says nothing. Lean's design lets you reason about a pure core and confine impurity to a boundary; Python's design lets you weave effects through everything for convenience. The philosophical bet: Lean says *reasoning is the primary activity, so make it easy*; Python says *doing is the primary activity, so make it easy*.
+In Lean, functions are pure by default, and `IO` in a type marks code that has effects, so the signature shows them. In Python any function can print, change a global, or raise an exception, and its signature says nothing. Lean lets you reason about a pure core and keep effects in a few `IO` functions. Python lets you put effects anywhere. Lean makes reasoning easy; Python makes doing easy.
 
 ### Types as specification vs. types as annotation
 
-Lean's dependent types can encode invariants in the type itself: a vector of length `n`, a sorted list, a state machine transition. Python's type hints are advisory: they document intent, are checked by external tools if at all, and never constrain runtime behavior. Lean treats a type as a *contract the compiler enforces*; Python treats it as *documentation the team agrees on*. One is specification-first design; the other is prototype-first design.
+Lean's dependent types can state rules in the type itself: a vector of length `n`, a sorted list, a legal step in a state machine. Python's type hints are advice: they record intent, outside tools check them if you run those tools, and they never limit what the program does. The Lean compiler enforces a type; a Python team agrees on one. Lean favors writing the spec first; Python favors writing a prototype first.
 
-### Ceremony is meaningful in Lean, noise in Python
+### Ceremony: needed in Lean, extra in Python
 
-Our Lean file needed `module`/`prelude`, an explicit `public meta import` just so `#eval` could print a `Float`, `Float.ofNat` casts between `Nat` and `Float`, and a termination-shaped loop. Python needed none of that: `4*(4*atan(1/5)-atan(1/239))` is one line. The ceremony isn't accidental: each piece is a place where Lean records *why* something is allowed (which instance is visible, which measure decreases, which numeric domain you're in). Python's philosophy is that ceremony is cost with no payoff for scripts; Lean's is that ceremony is the receipt for a guarantee.
+The programs in this book need `import Std.Data.HashMap` before they can use a hash map, `.toFloat` wherever code mixes a `Nat` and a `Float`, and `deriving Inhabited` before `arr[i]!` compiles. BM25 computes the mean document length as `(docs.map List.length).sum.toFloat / (max 1 n).toFloat`; Python writes `sum(map(len, docs)) / len(docs)`. Each extra piece records *why* Lean allows something: which module it loaded, which number type you use, which value an out-of-range index returns. Python treats such ceremony as cost with no payoff for scripts. Lean needs it to give a guarantee.
 
 ### Two different feedback loops
 
-Python is REPL-driven: write, run, observe, revise. The loop is fast and empirical. Lean's loop is the type checker and the kernel: slower, but the feedback is *authoritative*, that is, a successful check is not "it seemed to work," it's "this cannot be wrong under the stated assumptions." Python optimizes for the number of experiments per hour; Lean optimizes for the strength of each conclusion.
+In Python you write, run, look, and revise at a REPL. The loop is fast, and you learn by trying. In Lean the type checker and the kernel give the feedback. It is slower, but final: a passing check does not mean "it seemed to work"; it means "this cannot be wrong under the stated assumptions." Python gives you more tries per hour; Lean gives each result more weight.
 
-### Who the code is addressed to
+### Who reads the code
 
-Lean code is addressed simultaneously to a mathematician and a machine: the same text is a computation and a proof, so it must be readable as an argument. Python code is addressed primarily to humans as "executable pseudocode" with the machine as a secondary reader. That's why Python tolerates ambiguity and Lean does not: ambiguity in Lean is an unproven obligation.
+Lean code has two readers at once, a mathematician and a machine. The same text is a computation and a proof, so it must read as an argument. Python code is for people first, as "executable pseudocode", and for the machine second. That is why Python accepts ambiguity and Lean does not: in Lean, an ambiguity is a claim you have not proved.
 
-### Failure philosophy
+### How each one fails
 
-Python fails *at runtime*, loudly, with a traceback so we fail-fast and recover. Lean fails *at compile time*, silently refusing: reject rather than run something unjustified. Python assumes errors are normal and recoverable; Lean assumes an unjustified program should never exist.
-
+Python fails at run time, loudly, with a traceback, so you fail fast and recover. Lean fails at compile time: it refuses to run code it cannot justify. Python expects errors and recovers from them; Lean holds that an unjustified program should not exist.

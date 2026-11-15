@@ -139,7 +139,7 @@ The loop runs from the root down to index 0, so it visits only nodes at or befor
 
 ## Lean 4 Notes
 
-**State without mutation.** `StateM σ α` is a function from a state of type `σ` to a pair: a result of type `α` and a new state. A `do` block in `StateM` joins such functions and passes the state from each to the next. Three operations reach the state:
+**State without mutation.** `StateM σ α` is a function from a state of type `σ` to a pair: a result of type `α` and a new state. A `do` block in `StateM` joins such functions and passes the state from each to the next. Three operations use the state:
 
 ```lean
 def step : StateM Nat Nat := do

@@ -34,7 +34,7 @@ In the BM25 program this line gave the error `Type of x is not known; cannot res
 
 ## A missing default value
 
-`arr[i]!` must return some value when the index is out of range, before the program stops. Lean requires the element type to have an `Inhabited` instance. If you see `failed to synthesize instance of type class Inhabited`, add `deriving Inhabited` to your type.
+`arr[i]!` must return some value when the index is out of range, before the program stops. Lean needs an `Inhabited` instance for the element type. If you see `failed to synthesize instance of type class Inhabited`, add `deriving Inhabited` to your type.
 
 ## An import after code
 

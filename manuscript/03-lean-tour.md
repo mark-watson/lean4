@@ -55,7 +55,7 @@ The standard library has the string functions the later chapters use:
 #eval "ab".startsWith "a"       -- true
 ```
 
-`splitOn` returns the pieces between each separator. `trimAscii` returns a slice, so `toString` copies it. `startsWith` returns a `Bool`. The Lightpanda and BM25 chapters build on these calls.
+`splitOn` returns the pieces between each separator. `trimAscii` returns a slice, so `toString` copies it. `startsWith` returns a `Bool`. The Lightpanda and BM25 chapters use these calls.
 
 Try this: split `"one two"` on a space and count the pieces.
 
@@ -95,11 +95,9 @@ def showTwice [ToString α] (x : α) : String := s!"{x} {x}"
 
 `showTwice` works for any type with a `ToString` instance. Lean searches the instances it knows when it checks the call. `deriving` can write some instances for you, as `Inhabited` in the Bayes chapter.
 
-Try this: add a `ToString` instance for `Shape` and print a shape with `showTwice`.
-
 ## abbrev and dot calls
 
-`abbrev` gives a type a second name. The two names are the same type, so every function on the original type still works. A function defined in the namespace of the second name can be called with a dot when the argument has that type:
+`abbrev` gives a type a second name. The two names are the same type, so every function on the original type still works. You can call a function defined in the namespace of the second name with a dot when the argument has that type:
 
 ```lean
 abbrev Point2 := Nat × Nat
@@ -137,7 +135,7 @@ Try this: remove the `Coe` instance and read the error at `boiling`.
 
 ## Inductive types and pattern matching
 
-An inductive type lists every form a value can take. Each form is a constructor, and a constructor can carry data.
+An inductive type lists every form a value can take. Each form is a constructor, and a constructor can hold data.
 
 ```lean
 inductive Shape where
@@ -152,6 +150,8 @@ def area : Shape → Float
 ```
 
 `area` matches on its argument. Lean requires a case for each constructor. If you delete the `.rect` line, Lean reports `Missing cases` and names the constructor you forgot.
+
+Try this: add a `ToString` instance for `Shape` and print a shape with `showTwice` from the type class section.
 
 ## Option and do
 
@@ -170,11 +170,11 @@ def both (a b c : Nat) : Option Nat := do
 #eval both 100 0 2   -- none
 ```
 
-Inside a `do` block, `let x ← e` runs `e` and names its result. If `e` is `none`, the whole block returns `none` and the later lines do not run. The same `do` syntax works for `Except`, which carries an error message in place of `none`, and for `IO`, which performs input and output.
+Inside a `do` block, `let x ← e` runs `e` and names its result. If `e` is `none`, the whole block returns `none` and the later lines do not run. The same `do` syntax works for `Except`, which holds an error message in place of `none`, and for `IO`, which performs input and output.
 
 ## More monads: Except and StateM
 
-`do` works for any monad, not only `Option`. `Except` carries an error message:
+`do` works for any monad, not only `Option`. `Except` holds an error message:
 
 ```lean
 def half (n : Nat) : Except String Nat :=
@@ -203,7 +203,7 @@ Try this: write a `StateM` step that doubles the state and returns the old value
 
 ## Loops and local variables
 
-Lean functions are pure: they cannot change a variable that lives outside the function. Inside a `do` block you can still write loops and update local variables declared with `let mut`.
+Lean functions are pure: they cannot change a variable defined outside the function. Inside a `do` block you can still write loops and update local variables declared with `let mut`.
 
 ```lean
 def sumTo (n : Nat) : Nat := Id.run do

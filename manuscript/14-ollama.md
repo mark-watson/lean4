@@ -22,7 +22,7 @@ def ollama (prompt : String) (model : String := "qwen3.5:4b") :
   let body := Json.mkObj [
     ("model", model), ("prompt", prompt),
     ("stream", false), ("think", false)]
-  let raw ← run "curl" #["-s",
+  let raw ← run "curl" #["-sS",
     "http://localhost:11434/api/generate", "-d", body.compress]
   IO.ofExcept do
     let json ← Json.parse raw
@@ -36,8 +36,9 @@ def main : IO Unit := do
 
 - `import Lean.Data.Json` loads the JSON library from the Lean distribution. `open Lean (Json)` lets the code write `Json` in place of `Lean.Json`.
 - `run` starts a program and returns its output, or throws an error if the program fails. `{ cmd, args }` is short for `{ cmd := cmd, args := args }`.
+- `curl -sS` hides the progress meter but still writes errors to stderr. If Ollama is not running, `run` reports `curl: (7) Failed to connect` in place of an empty message.
 - `Json.mkObj` builds a JSON object from a list of pairs. The values here are Lean strings and booleans. Lean converts each one to a `Json` value.
-- `body.compress` renders the object as text with no extra spaces. The library adds the quotes and escapes, so a prompt can contain any characters.
+- `body.compress` writes the object as text with no extra spaces. The library adds the quotes and escapes, so a prompt can contain any characters.
 - `Json.parse` and the accessor functions return `Except String`. The result is a value or an error message. `getObjVal?` reads a field of an object and `getStr?` reads a string.
 - `IO.ofExcept` turns an `Except` into an `IO` action: it returns the value or throws the error.
 
@@ -45,7 +46,7 @@ def main : IO Unit := do
 
 ## The Reply
 
-A reply to `/api/generate` is one JSON object. This abridged example shows the fields the program reads and two it could read:
+A reply to `/api/generate` is one JSON object. This shortened example shows the fields the program reads and two it could read:
 
 ```text
 {
@@ -71,7 +72,7 @@ def ollamaChat (messages : List (String × String)) : IO String := do
     ("messages", Json.arr (messages.toArray.map fun (role, text) =>
       Json.mkObj [("role", role), ("content", text)])),
     ("stream", false)]
-  let raw ← run "curl" #["-s",
+  let raw ← run "curl" #["-sS",
     "http://localhost:11434/api/chat", "-d", body.compress]
   IO.ofExcept do
     let json ← Json.parse raw
@@ -92,7 +93,7 @@ Add an `options` object to either request:
 }
 ```
 
-`temperature` trades determinism for variety, and `num_predict` caps generated tokens. Both are server-side settings, not part of the prompt. In the Lean builder, `num_predict` is a `Nat` and coerces to Json; a Float such as temperature needs an explicit JSON number. A system message at the head of the chat list is the usual place to set tone or output format.
+`temperature` sets how much the output varies, and `num_predict` limits the number of generated tokens. Both are server-side settings, not part of the prompt. In the Lean builder, `num_predict` is a `Nat` and coerces to Json; a Float such as temperature needs an explicit JSON number. A system message at the start of the chat list is the usual place to set tone or output format.
 
 ## Lean 4 Notes
 

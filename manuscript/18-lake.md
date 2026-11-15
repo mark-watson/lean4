@@ -69,3 +69,5 @@ The book's `source_code/lakefile.toml` is one project with fourteen executables 
 ## Troubleshooting
 
 If `lake build` uses the wrong Lean version, compare `lean-toolchain` with `elan show`. A stale build after an edit usually means the `.lake` cache; `lake clean` removes it. `lake build` reports errors with the file and line, as `lean` does. A compiled binary starts faster than `lean --run`, at the cost of a C compile after each change. A network program spends most of its time waiting for the service, so compiling helps little there.
+
+The next chapter looks at the compiled program itself: what Lake produces, how to ship it, and how to call C code from Lean.

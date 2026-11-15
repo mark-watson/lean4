@@ -23,7 +23,7 @@ The programs in this book prove only a few facts about their own results. A good
 
 ## A First Proof
 
-Start with `normalize` in the symbolic math chapter. The statement is `normalize (normalize terms) = normalize terms` for every term list. The proof needs three lemmas: `mergeSort` is idempotent for the same comparison; the `foldr` merge returns a list with strictly descending exponents and nonzero coefficients; and `normalize` of a list that already has those properties returns the same list. Prove the last by induction on the list. Then combine the three: the first call establishes the invariant, and the second leaves it unchanged. This is the gap between the `native_decide` examples and a general theorem.
+Start with `normalize` in the symbolic math chapter. The statement is `normalize (normalize terms) = normalize terms` for every term list. The proof needs three lemmas: `mergeSort` is idempotent for the same comparison; the `foldr` merge returns a list with strictly descending exponents and nonzero coefficients; and `normalize` of a list that already has those properties returns the same list. Prove the last by induction on the list. Then combine the three: the first call establishes the invariant, and the second leaves it unchanged. This proof covers every list, which the `native_decide` examples cannot do.
 
 ## Tactics and Mathlib
 

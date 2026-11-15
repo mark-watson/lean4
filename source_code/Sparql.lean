@@ -20,7 +20,7 @@ def parseRows (raw : String) : Except String (List Row) := do
       return (var, ← (← binding.getObjVal? "value").getStr?)
 
 def sparql (endpoint query : String) : IO (List Row) := do
-  let raw ← run "curl" #["-s", "-G", endpoint,
+  let raw ← run "curl" #["-sS", "-G", endpoint,
     "-H", "Accept: application/sparql-results+json",
     "-A", "Sparql.lean/1.0 (Lean 4 example)",
     "--data-urlencode", s!"query={query}"]

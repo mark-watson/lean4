@@ -37,7 +37,7 @@ def main : IO Unit := do
 | `--no-stream` | prints the whole reply at once instead of token by token |
 | the prompt | the question, passed as one argument |
 
-Other flags, such as a system prompt, temperature, and a token limit, depend on the installed version. Run `fm --help` to see the current list. The program passes the prompt as an argument, so quotes and spaces need no shell escaping.
+Other flags, such as a system prompt, temperature, and a token limit, depend on the installed version. Run `fm --help` to see the current list.
 
 ## Lean 4 Notes
 
@@ -81,4 +81,4 @@ def main (args : List String) : IO Unit := do
   IO.println (← appleFM prompt)
 ```
 
-The Ollama chapter has the same shape: an IO function builds an argument list, runs a program with `IO.Process.output`, checks `exitCode`, and trims stdout. Apple runs a local tool with no key; Ollama sends HTTP through `curl` and parses JSON. The error paths differ for that reason: `fm` reports a process failure, and Ollama reports a missing JSON field.
+The Ollama chapter follows the same steps: an IO function builds an argument list, runs a program with `IO.Process.output`, checks `exitCode`, and trims stdout. Apple runs a local tool with no key; Ollama sends HTTP through `curl` and parses JSON. The error paths differ for that reason: `fm` reports a process failure, and Ollama reports a missing JSON field.

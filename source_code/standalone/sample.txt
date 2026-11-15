@@ -1,0 +1,4 @@
+Lean 4 compiles a program to C, and a C compiler turns the C into
+machine code. The program then runs with no Lean installation. The
+runtime counts references to each value, so memory comes back as soon
+as the program drops the last reference to a value.

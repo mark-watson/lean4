@@ -24,7 +24,7 @@ def gemini (prompt : String)
   let parts := Json.arr #[Json.mkObj [("text", prompt)]]
   let body := Json.mkObj [
     ("contents", Json.arr #[Json.mkObj [("parts", parts)]])]
-  let raw ← run "curl" #["-s", url,
+  let raw ← run "curl" #["-sS", url,
     "-H", "Content-Type: application/json",
     "-H", s!"x-goog-api-key: {key}",
     "-d", body.compress]

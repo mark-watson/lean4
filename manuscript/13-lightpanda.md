@@ -2,9 +2,7 @@
 
 File: `Lightpanda.lean`
 
-Many web pages build their content with JavaScript, and `curl` returns only the empty page. Lightpanda is a headless browser that loads a page, runs its JavaScript, and prints the result as HTML or Markdown.
-
-`curl` returns the HTML the server sends. A page that builds its content with JavaScript sends an empty shell, so the text is missing even though the request succeeded. Lightpanda loads the page, runs the scripts, and prints the resulting tree. It uses little memory compared with a full browser, which matters when you fetch many pages.
+Many web pages build their content with JavaScript. `curl` returns only the HTML the server sends, so for such a page the text is missing even though the request succeeded. Lightpanda is a headless browser: it loads the page, runs its scripts, and prints the result as HTML or Markdown. It uses little memory compared with a full browser, which matters when you fetch many pages.
 
 ## Dump Formats
 
@@ -52,7 +50,7 @@ def main : IO Unit := do
 
 **Fields on separate lines.** In a structure value you can put each field on its own line and leave out the commas. `lightpanda` does this for `cmd` and `args`.
 
-**Pure and `IO` code in one file.** `lightpanda` returns `IO String` and `links` returns `List String`. The types show which function touches the outside world. Keep as much code as you can on the pure side. You can test pure code with `#eval` and state facts about it with `example`:
+**Pure and `IO` code in one file.** `lightpanda` returns `IO String` and `links` returns `List String`. The types show which function does input and output. Keep as much code as you can pure. You can test pure code with `#eval` and state facts about it with `example`:
 
 ```lean
 #eval links "<a href=\"a.html\">x</a>"   -- ["a.html"]
@@ -87,4 +85,4 @@ $ lean --run Lightpanda.lean
 
 Pass the Markdown output to one of the LLM chapters to summarize a page. Filter `links` to keep the targets that start with `https://`, then fetch each one to build a small crawler.
 
-Before you crawl, read the site's robots.txt and keep the request rate low. A headless browser is heavier than `curl` even when Lightpanda is small, and many sites rate-limit or block automated fetches. Try this: fetch two pages, deduplicate the links with `eraseDups`, keep only targets that start with `https://`, and pass the Markdown to the Ollama chapter for a summary.
+Before you crawl, read the site's robots.txt and keep the request rate low. A headless browser uses more memory and time than `curl`, even a small one like Lightpanda, and many sites rate-limit or block automated fetches. Try this: fetch two pages, deduplicate the links with `eraseDups`, keep only targets that start with `https://`, and pass the Markdown to the Ollama chapter for a summary.

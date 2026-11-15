@@ -10,7 +10,7 @@ A vector store holds texts with their embeddings and finds the entries closest t
 
 This program uses four-dimensional vectors that I wrote by hand, so the results are easy to check. Real embeddings come from a model and have hundreds or thousands of dimensions.
 
-Cosine divides by both norms, so only direction matters. Two vectors `(1, 0)` and `(100, 0)` have cosine 1; their dot product is 100. Without the norms, a long vector would dominate the ranking even when it points elsewhere.
+Cosine divides by both norms, so only direction matters. Two vectors `(1, 0)` and `(100, 0)` have cosine 1; their dot product is 100. Without the norms, a long vector would top the ranking even when it points elsewhere.
 
 ## The Code
 
@@ -73,6 +73,7 @@ def main : IO Unit := do
 - `VectorStore` is another name for a hash map from an id to a pair of text and vector. Because the function is named `VectorStore.search`, `main` can call `store.search`.
 - `(∅ : VectorStore)` is an empty store. `|>.insert` calls `insert` on the result of the line above, so five inserts read as a list.
 - `store.toList` returns the entries in no fixed order. The sort fixes the order by score, and `take k` keeps the best `k`.
+- `for (score, id, text) in ...` takes each triple apart in the loop header.
 
 `zip` stops at the shorter array with no error, so a 4D query against an 8D entry compares only four products while `norm` still uses all eight values of the entry. The score is wrong but the program prints it. Check dimensions when you load real embeddings. Scores that compare equal keep the unspecified hash-map order after `mergeSort`, so a tie can print in any order; `search` does not break ties by id.
 
@@ -92,7 +93,6 @@ def main : IO Unit := do
 | apple, banana | 0.875 |
 
 The hand-written vectors place royal words on the first two axes and fruit on the last two. Queen and princess are near copies (0.996), king shares the first axis, and apple and banana share the last two. The printed query scores follow this table.
-- `for (score, id, text) in ...` takes each triple apart in the loop header.
 
 ## Lean 4 Notes
 
@@ -100,7 +100,7 @@ The hand-written vectors place royal words on the first two axes and fruit on th
 
 **`abbrev` for types.** `abbrev VectorStore := Std.HashMap String (String × Vec)` gives the hash map type a second name. Lean treats the two names as the same type everywhere. In `main`, `store.size` and `store.insert` find the `HashMap` functions, and `store.search` finds the function I defined in the `VectorStore` namespace.
 
-**Pipelines.** `x |>.f a` means `x.f a`. The `|>.` form lets a chain of calls run down the page, one per line, with no nested parentheses. `main` builds the store with five of them.
+**Pipelines.** `x |>.f a` means `x.f a`. The `|>.` form lets you write a series of calls one per line, with no nested parentheses. `main` builds the store with five of them.
 
 **Functions on `Float`.** `(dot a a).sqrt` calls `Float.sqrt`. `Float` also has `exp`, `log`, `abs`, and `round`. `Float` follows the IEEE 754 standard for 64-bit numbers.
 

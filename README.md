@@ -3,8 +3,9 @@
 Lean 4 versions of the short, self-contained example programs from my book
 [*Little Bits of Common Lisp*](https://leanpub.com/little-bits-of-common-lisp).
 Each example is a single file in `source_code/` that uses only the Lean 4
-standard library, so there is no Lake project to build and no dependencies to
-download: you run a file directly with `lean --run`.
+standard library, so there are no dependencies to download. You can run a file
+directly with `lean --run`, or build all fourteen as native programs with
+`lake build` (see `source_code/lakefile.toml`).
 
 The `manuscript/` directory holds a short book, *Little Bits of Lean 4*, that
 explains each example. It is a Leanpub manuscript in Markua format, with one file per chapter;
@@ -76,7 +77,7 @@ Query 1: Who is a philosopher?
   who: plato
   who: descartes
 
-Query 2: Who lives in Paris AND is a philosopher? (relational join)
+Query 2: Who lives in Paris AND is a philosopher?
   who: descartes
 
 Query 3: All people in Paris and their occupations:
@@ -122,6 +123,29 @@ and parse the reply with Lean's built-in JSON library.
 | `Search.lean` | Web search with the Exa and Brave APIs | `EXA_SEARCH_API_KEY` and `BRAVE_SEARCH_API_KEY` |
 | `Sparql.lean` | SPARQL queries against DBpedia and Wikidata | Internet access |
 | `Lightpanda.lean` | Fetches JavaScript-rendered pages with a headless browser | The [`lightpanda`](https://lightpanda.io) binary on your `PATH` |
+
+### Building native programs
+
+The same directory is a Lake project with one executable per example:
+
+```console
+$ cd source_code
+$ lake build
+$ ./.lake/build/bin/Bayes
+```
+
+A compiled example starts in a few milliseconds; `lean --run` takes about
+200 ms because it checks the file first.
+
+`source_code/standalone/` is a separate Lake project for the book's chapter on
+stand-alone programs. It builds `textstats`, a command-line tool that counts
+words in files and calls two C functions through `@[extern]`:
+
+```console
+$ cd source_code/standalone
+$ lake build
+$ ./.lake/build/bin/textstats sample.txt
+```
 
 ## How the Lean versions differ from the Common Lisp
 

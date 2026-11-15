@@ -33,7 +33,7 @@ def gemini (prompt : String)
   let parts := Json.arr #[Json.mkObj [("text", prompt)]]
   let body := Json.mkObj [
     ("contents", Json.arr #[Json.mkObj [("parts", parts)]])]
-  let raw ← run "curl" #["-s", url,
+  let raw ← run "curl" #["-sS", url,
     "-H", "Content-Type: application/json",
     "-H", s!"x-goog-api-key: {key}",
     "-d", body.compress]
@@ -49,8 +49,12 @@ def main : IO Unit := do
 
 - `extractText` is a pure function in `Except String`. Each `←` reads one level of the reply: the first candidate, its content, the first part, and the text. If a field is absent, the function returns an error that names the field.
 - In `gemini`, `let some key ← IO.getEnv "GOOGLE_API_KEY" | throw ...` reads the environment variable. `IO.getEnv` returns an `Option`. The pattern `some key` names the value, and the code after `|` runs if the result is `none`.
-- The program passes the key to `curl` in a header, not in the URL.
+- The program passes the key to `curl` in a header, not in the URL. The next section explains a risk that remains.
 - The `match` at the end adds the raw reply to the error message. When the API returns an error object in place of an answer, you see what the API said.
+
+## Keeping the Key Private
+
+The program passes the key to `curl` as a command-line argument. On macOS and Linux, any user on the same machine can list running processes with their arguments, for example with `ps aux`. Another user can read the key while `curl` runs. On your own laptop the risk is small. On a shared server, keep the key off the command line. `curl -H @file` reads headers from a file, so you can write the header to a file that only you can read. `curl -H @-` reads headers from stdin; in Lean, start `curl` with `IO.Process.spawn` and `stdin := .piped`, then write the header to the child's stdin. I left the code in its simple form so the JSON handling stays easy to read. The Search chapter has the same risk.
 
 ## The Response
 
@@ -76,7 +80,7 @@ Add a `generationConfig` object next to `contents`:
 }
 ```
 
-`maxOutputTokens` caps the reply and lowers cost; `temperature` trades determinism for variety. `responseMimeType` can request JSON, and `responseSchema` constrains it. The API documents the exact field names for the current model.
+`maxOutputTokens` limits the reply length and lowers cost; `temperature` sets how much the output varies. `responseMimeType` can request JSON, and `responseSchema` gives the schema that JSON must follow. The API documents the exact field names for the current model.
 
 The API error object has `code`, `message`, and `status` fields. Read `error.message` and `error.status` when they exist, so an invalid key and a retired model produce different messages. The raw reply already shows them.
 

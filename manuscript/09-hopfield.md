@@ -105,7 +105,7 @@ def main : IO Unit := do
 - `energy` ends with `Float.ofInt sum * -0.5`. I first wrote `-0.5 * Float.ofInt sum` on that line. Lean read the leading minus as a subtraction from the expression on the line above and reported a syntax error.
 - The `example` line states that recall from the noisy pattern returns `patternX`. `native_decide` runs the code at compile time to check it. If you change the weights or the noise so that recall fails, the file does not compile.
 
-The classical estimate for a network of N units is about 0.138 N stored patterns. Sixteen units hold about 2.2 patterns, so two patterns fit and three is at the edge. The update rule uses `sum ≥ 0`, so a zero weighted input picks +1. Asynchronous updates change one unit at a time and guarantee that the energy does not increase; synchronous updates can oscillate between two states.
+The classical estimate for a network of N units is about 0.138 N stored patterns. Sixteen units hold about 2.2 patterns, so two patterns fit and three is at the limit. The update rule uses `sum ≥ 0`, so a zero weighted input picks +1. Asynchronous updates change one unit at a time and guarantee that the energy does not increase; synchronous updates can flip back and forth between two states.
 
 | State | Energy, two patterns |
 |---|---|
@@ -134,9 +134,9 @@ def first (a : Array Nat) (h : 0 < a.size) : Nat := a[0]
 
 **Ranges.** `[0:n]` is the range 0, 1, up to `n - 1`. `for _ in [0:steps]` repeats a block and ignores the counter.
 
-**Top-level values.** `patternX`, `weights`, and `noisy` are `def`s with no parameters. They sit outside `main` so that the `example` line can refer to them.
+**Top-level values.** `patternX`, `weights`, and `noisy` are `def`s with no parameters. I put them outside `main` so that the `example` line can refer to them.
 
-**`decide` and `native_decide`.** Both prove a statement by computing it. `decide` computes inside the proof checker. `native_decide` compiles the test to machine code and runs it. I tried `decide` on this line, and Lean reported that it failed to reduce the call to `hopfieldRecall`. `native_decide` checks the line in under a second. The cost is trust: a proof by `native_decide` is only as sound as the Lean compiler.
+**`decide` and `native_decide`.** Both prove a statement by computing it. `decide` computes inside the proof checker. `native_decide` compiles the test to machine code and runs it. I tried `decide` on this line, and Lean reported that it failed to reduce the call to `hopfieldRecall`. `native_decide` checks the line in under a second. The cost: a proof by `native_decide` is only as sound as the Lean compiler.
 
 ## Running It
 
@@ -167,7 +167,7 @@ The table above lists the same three energies. Recall returns to the stored patt
 
 ## Testing Recall
 
-The hard-coded noisy pattern is one case. A check over every 3-bit flip shows the size of the basin:
+The hard-coded noisy pattern is one case. A check over every 3-bit flip shows how many damaged copies recall can repair:
 
 ```lean
 def bitFlips (p : Pattern) (bits : List Nat) : Pattern :=
@@ -186,7 +186,7 @@ example : ((allThreeFlips patternX).filter
   native_decide
 ```
 
-Forty of the 560 three-bit flips do not recover `patternX`. The single case in `main` is therefore not representative of all damage at that distance.
+Forty of the 560 three-bit flips do not recover `patternX`. The case in `main` recovers, but not every case at that distance does.
 
 To see crosstalk, add a third pattern and train again:
 

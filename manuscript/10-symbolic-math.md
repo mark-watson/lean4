@@ -141,19 +141,19 @@ def main : IO Unit := do
 ## How It Works
 
 - `normalize` sorts the terms by exponent, adds the coefficients of terms that share an exponent, and drops zero terms. Every operation ends with `normalize`, so two equal polynomials are always the same list. That lets `=` compare them.
-
-`normalize` has an invariant: exponents descend, exponents are unique, and no coefficient is zero. The invariant implies `normalize (normalize terms) = normalize terms`; chapter 20 sketches a proof of that theorem. `Poly.degree` reads the head exponent, so an empty list has no degree (`none`).
 - You can call the functions named `Poly.add`, `Poly.deriv`, and so on as `p.add q` and `p.deriv`.
 - `deriv` and `integ` take a count `n` and match on it. `0` returns the polynomial. `n + 1` does one step and calls the function again with `n`. The `:= 1` in the type gives the count a default, so `p.deriv` is the first derivative and `p.deriv 2` is the second.
-
-`integ` drops the constant of integration, so `p.integ.deriv` returns `p` and not the general antiderivative. The checked example uses that convention.
 - `(e : Rat) * c` converts the natural number `e` to a rational before it multiplies.
 - `Bound` is an inductive type for the limits of a definite integral: a rational number, π, or e. `instance : OfNat Bound n` lets a number literal such as `0` stand for a `Bound`.
 - `eval` computes with `Rat` and gives exact answers. `evalFloat` computes with `Float` for the bounds π and e, which are not rational.
 - `isCriticalPoint` tests if the derivative is exactly zero. The Common Lisp version compares a float with a tolerance.
+- Lean checks the four `example` lines at compile time. The third states that the derivative of the integral of `p` is `p`. `native_decide` can check these because `Rat` arithmetic is exact. `Float` arithmetic is not: in Lean, as in most languages, `0.1 + 0.2 == 0.3` is false.
+
+`normalize` has an invariant: exponents descend, exponents are unique, and no coefficient is zero. The invariant implies `normalize (normalize terms) = normalize terms`; chapter 21 sketches a proof of that theorem. `Poly.degree` reads the head exponent, so an empty list has no degree (`none`).
+
+`integ` drops the constant of integration, so `p.integ.deriv` returns `p` and not the general antiderivative. The checked example uses that convention.
 
 Exact arithmetic finds rational roots only: for a polynomial with an irrational critical point, `isCriticalPoint` returns false. A numeric version would compare with a tolerance, as the Common Lisp program does.
-- Lean checks the four `example` lines at compile time. The third states that the derivative of the integral of `p` is `p`. `native_decide` can check these because `Rat` arithmetic is exact. `Float` arithmetic is not: in Lean, as in most languages, `0.1 + 0.2 == 0.3` is false.
 
 ## Multiplication
 

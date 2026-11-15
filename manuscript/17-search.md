@@ -33,8 +33,14 @@ structure Hit where
 instance : ToString Hit where
   toString h := s!"{h.title}\n  {h.url}\n  {h.text}\n"
 
+-- --fail-with-body makes curl exit nonzero on an HTTP error
+-- status but still print the body, which holds the API's message.
 def curlJson (args : Array String) : IO Json := do
-  let out ← IO.Process.output { cmd := "curl", args := #["-s"] ++ args }
+  let out ← IO.Process.output {
+    cmd := "curl", args := #["-sS", "--fail-with-body"] ++ args }
+  if out.exitCode != 0 then
+    throw (IO.userError
+      s!"curl exited with {out.exitCode}: {out.stderr}{out.stdout}")
   match Json.parse out.stdout with
   | .ok json => return json
   | .error err =>
@@ -86,14 +92,16 @@ def main : IO Unit := do
 
 - `Hit` is a structure with three string fields. The `ToString` instance prints a hit on three lines.
 - `results` turns a JSON array into a list of hits. Its local function `str` reads a string field and returns `""` if the field is absent or is not a string. `.toOption` converts the `Except` to an `Option`, and `.getD ""` supplies the default.
-
-`maxCharacters` cuts each snippet at 300 characters, so the printed text may stop mid-sentence. `str` returns `""` for a missing or non-string field, which hides an API change; print the raw object when a result looks empty.
 - `{ title := ..., url := ..., text := ... }` builds a `Hit`. Lean knows the type from the return type of `results`.
 - `exaSearch` sends a JSON body with POST. `n` is a `Nat`, and Lean converts it to a JSON number.
 - `braveSearch` sends its parameters in the URL with GET. Its results are one level deeper, under `web`, and the snippet field is `description`.
-
-`curlJson` passes `-s` and does not check the exit code. A DNS failure, a 401, or a rate-limit reply yields an empty or non-JSON body, and the error says only that JSON parsing failed. Add `--fail-with-body` and check `out.exitCode`, then print the status and the body.
 - `{← getEnv "EXA_SEARCH_API_KEY"}` runs an `IO` action inside a string interpolation.
+
+`maxCharacters` cuts each snippet at 300 characters, so the printed text may stop mid-sentence. `str` returns `""` for a missing or non-string field, which hides an API change; print the raw object when a result looks empty.
+
+`curlJson` passes `-sS` and `--fail-with-body`. `-s` hides the progress meter and `-S` still prints errors. With `--fail-with-body`, an HTTP error status such as 401 or 429 makes `curl` exit with code 22 but still print the body, so the error shows the status and the API's own message. A bad Brave key gives `curl: (22) The requested URL returned error: 422` followed by a JSON object with the code `SUBSCRIPTION_TOKEN_INVALID`.
+
+`exaSearch` and `braveSearch` pass each API key to `curl` as a command-line argument, so another user on the same machine can read the keys with `ps` while `curl` runs. The Gemini chapter explains the risk and how to avoid it. The code here keeps the simple form.
 
 ## Lean 4 Notes
 

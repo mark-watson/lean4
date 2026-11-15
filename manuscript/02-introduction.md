@@ -2,7 +2,7 @@
 
 Every chapter in this book covers one Lean 4 file. Most files have fewer than 100 lines. Each chapter prints the whole program, explains how it works, shows a real run, and suggests changes you can try.
 
-The programs use only the Lean standard library. You do not need a build file or any packages. You run each file with one command:
+The programs use only the Lean standard library. You need no packages, and you can run each file with one command:
 
 ```bash
 $ lean --run Bayes.lean
@@ -80,9 +80,9 @@ After 2nd (+): has-disease: 0.7848, healthy: 0.2152  -> MAP: has-disease
 | SPARQL | Internet access | `mapM`, JSON arrays | Real run |
 | Web search (Exa, Brave) | Two API keys | structures, `ToString`, chained `Except` calls | Real run, cut short |
 
-Chapter 19 lists the errors I hit while writing these programs. If a file does not compile, start there, then check two environment facts: `lean --version` matches 4.35.0, and the external binary the chapter names is on your `PATH`. The six network chapters need accounts or keys, and some charge for use. `#eval` lines run when an editor checks a file, so keep paid calls behind `main`.
+Chapter 20 lists the errors I hit while writing these programs. If a file does not compile, start there, then check two environment facts: `lean --version` matches 4.35.0, and the external binary the chapter names is on your `PATH`. The six network chapters need accounts or keys, and some charge for use. `#eval` lines run when an editor checks a file, so keep paid calls behind `main`.
 
-`lean --run` interprets the file after it checks it, so a program starts slowly. Chapter 18 shows the compiled path with Lake, which matters when you run a program many times.
+`lean --run` interprets the file after it checks it, so a program starts slowly. Chapter 18 shows the compiled path with Lake, which matters when you run a program many times. Chapter 19 builds stand-alone programs that run with no Lean installed and shows how to call C code.
 
 The six network chapters all need `curl`, which macOS includes.
 

@@ -13,7 +13,7 @@ def ollama (prompt : String) (model : String := "qwen3.5:4b") :
   let body := Json.mkObj [
     ("model", model), ("prompt", prompt),
     ("stream", false), ("think", false)]
-  let raw ← run "curl" #["-s",
+  let raw ← run "curl" #["-sS",
     "http://localhost:11434/api/generate", "-d", body.compress]
   IO.ofExcept do
     let json ← Json.parse raw
