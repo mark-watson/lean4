@@ -41,6 +41,59 @@ def main : IO Unit := do
 - `Json.parse` and the accessor functions return `Except String`. The result is a value or an error message. `getObjVal?` reads a field of an object and `getStr?` reads a string.
 - `IO.ofExcept` turns an `Except` into an `IO` action: it returns the value or throws the error.
 
+`"stream": false` makes the server return one object. With streaming on, the reply is a sequence of JSON lines, and one `Json.parse` call fails; parse each line and collect the `response` fields.
+
+## The Reply
+
+A reply to `/api/generate` is one JSON object. This abridged example shows the fields the program reads and two it could read:
+
+```text
+{
+  "model": "qwen3.5:4b",
+  "response": "The sum of **1** and **10** is **11**.",
+  "done": true,
+  "done_reason": "stop",
+  "eval_count": 14,
+  "total_duration": 812000000
+}
+```
+
+`getObjVal? "response"` selects the text. `eval_count` counts generated tokens and `total_duration` is nanoseconds, so `eval_count / (total_duration / 1000000000)` gives tokens per second. Fields not shown include `created_at`, `load_duration`, and `prompt_eval_count`.
+
+## Multi-turn Chat
+
+`/api/generate` takes one prompt. For a conversation, use `/api/chat` with a list of messages. Each message has a `role` (`system`, `user`, or `assistant`) and `content`:
+
+```lean
+def ollamaChat (messages : List (String × String)) : IO String := do
+  let body := Json.mkObj [
+    ("model", "qwen3.5:4b"),
+    ("messages", Json.arr (messages.toArray.map fun (role, text) =>
+      Json.mkObj [("role", role), ("content", text)])),
+    ("stream", false)]
+  let raw ← run "curl" #["-s",
+    "http://localhost:11434/api/chat", "-d", body.compress]
+  IO.ofExcept do
+    let json ← Json.parse raw
+    let message ← json.getObjVal? "message"
+    (← message.getObjVal? "content").getStr?
+```
+
+The reply nests the text under `message`, so the accessor path differs from `/api/generate`.
+
+## Generation Options
+
+Add an `options` object to either request:
+
+```text
+"options": {
+  "temperature": 0.2,
+  "num_predict": 256
+}
+```
+
+`temperature` trades determinism for variety, and `num_predict` caps generated tokens. Both are server-side settings, not part of the prompt. In the Lean builder, `num_predict` is a `Nat` and coerces to Json; a Float such as temperature needs an explicit JSON number. A system message at the head of the chat list is the usual place to set tone or output format.
+
 ## Lean 4 Notes
 
 **Opening one name.** `open Lean` would make every name in the `Lean` namespace available without its prefix. `open Lean (Json)` opens only `Json`. Other names keep their prefix, which avoids clashes with your own definitions.
@@ -70,4 +123,6 @@ The sum of **1** and **10** is **11**.
 
 ## Using It
 
-Pass a second argument to use another model: `ollama "your prompt" "llama3.2:3b"`. Run `ollama list` to see the models you have. The request sets `"think"` to `false` so that a reasoning model returns only its answer.
+Pass a second argument to use another model: `ollama "your prompt" "llama3.2:3b"`. Run `ollama list` to see the models you have. The request sets `"think"` to `false` so that a reasoning model returns only its answer. Models without that option may reject or ignore the field, so drop it if the server returns an error.
+
+Try this: print `eval_count` and compute tokens per second from `total_duration`. Then request JSON output by adding Ollama's `format` field with a schema.

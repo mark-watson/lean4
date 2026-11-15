@@ -87,6 +87,18 @@ def main : IO Unit := do
 - `zipIdx` pairs each sentence with its position.
 - The last two lines sort twice. The first sort orders by score and keeps the top `n`. The second sort puts those sentences back in their order in the text.
 
+`summarize` scores with document frequency, not tf-idf, and divides by the count of every word including stop words. A long sentence with common content words can therefore win. The two sorts are stable, so equal scores keep the earlier sentence in the final order. The bullet in the output is a plain Unicode character.
+
+`splitSentences` closes a sentence at every period, so abbreviations such as Dr. and decimals split, and it keeps the punctuation in the sentence. It also emits a final piece with no delimiter; the empty-string filter removes it when the text ends with a period.
+
+## Checking a Score
+
+The first selected sentence has 13 words. Two of them, sentences and frequencies, appear twice in the document. Nine content words appear once, and on and a are stop words, so they count zero. The sum is 13 and the mean is 13/13 = 1.0. The second selected sentence scores 0.938, so it ranks second.
+
+TextRank builds a graph of sentence similarities, and LSA uses a term-document matrix; both handle repetition and sentence similarity better than a mean frequency. For a short demonstration, this method is easier to check by hand.
+
+Try this: add a length penalty (divide by the square root of the word count) or a lead bias (add a small bonus for early sentences), then compare the summary with the current output.
+
 ## Lean 4 Notes
 
 **Imports and namespaces.** Lean loads a small core library into every file. Other parts of the standard library need an `import` line. Names have a namespace prefix: the hash map type is `Std.HashMap`. You can write the full name, as this file does, or write `open Std` once and then use `HashMap`.

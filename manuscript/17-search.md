@@ -4,6 +4,19 @@ File: `Search.lean`
 
 Exa and Brave both offer web search APIs. Their requests and replies differ, but this program returns results from both in one structure.
 
+## The Two APIs
+
+| | Exa | Brave |
+|---|---|---|
+| Method | POST | GET |
+| Auth header | `x-api-key` | `X-Subscription-Token` |
+| Parameters | JSON body | URL parameters |
+| Results path | `results` | `web.results` |
+| Snippet field | `text` | `description` |
+| Count field | `numResults` | `count` |
+
+Both return a list of objects, but the field names and the wrapper differ. `results` takes a snippet key so one function reads both replies.
+
 ## The Code
 
 ```lean
@@ -73,9 +86,13 @@ def main : IO Unit := do
 
 - `Hit` is a structure with three string fields. The `ToString` instance prints a hit on three lines.
 - `results` turns a JSON array into a list of hits. Its local function `str` reads a string field and returns `""` if the field is absent or is not a string. `.toOption` converts the `Except` to an `Option`, and `.getD ""` supplies the default.
+
+`maxCharacters` cuts each snippet at 300 characters, so the printed text may stop mid-sentence. `str` returns `""` for a missing or non-string field, which hides an API change; print the raw object when a result looks empty.
 - `{ title := ..., url := ..., text := ... }` builds a `Hit`. Lean knows the type from the return type of `results`.
 - `exaSearch` sends a JSON body with POST. `n` is a `Nat`, and Lean converts it to a JSON number.
 - `braveSearch` sends its parameters in the URL with GET. Its results are one level deeper, under `web`, and the snippet field is `description`.
+
+`curlJson` passes `-s` and does not check the exit code. A DNS failure, a 401, or a rate-limit reply yields an empty or non-JSON body, and the error says only that JSON parsing failed. Add `--fail-with-body` and check `out.exitCode`, then print the status and the body.
 - `{← getEnv "EXA_SEARCH_API_KEY"}` runs an `IO` action inside a string interpolation.
 
 ## Lean 4 Notes
@@ -117,4 +134,4 @@ Hiking in Sedona, Arizona
 
 ## Using It
 
-Change the queries and the result counts in `main`. To use one service, delete the other loop. Pass the text of the hits to one of the LLM chapters to answer a question from current web pages.
+Change the queries and the result counts in `main`. To use one service, delete the other loop. Pass the text of the hits to one of the LLM chapters to answer a question from current web pages. Try this: merge both result lists, deduplicate by URL, and print a single ranked list.

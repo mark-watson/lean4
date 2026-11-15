@@ -10,6 +10,18 @@ Neural network libraries compute gradients with reverse-mode automatic different
 
 The Common Lisp version gives each node a mutable gradient field and a closure that updates the gradients of its inputs. The Lean version records the operations in an array and returns the gradients as a second array.
 
+The demo builds this graph, with the node index in parentheses:
+
+```text
+a(0)   b(1)        c(2)
+  \     /            |
+   mul(3)            |
+      \              /
+       add(4)
+         |
+       relu(5) = e
+```
+
 ## The Code
 
 ```lean
@@ -110,6 +122,21 @@ def main : IO Unit := do
 - The order is correct because a node can only refer to nodes pushed before it. When the loop reaches a node, every node that uses it has already added its part.
 - In `main`, `graph.run #[]` runs the forward pass from an empty array and returns the node positions with the final array.
 
+## Checking the Gradients
+
+| Node | Value | Gradient |
+|---|---|---|
+| e | 4.0 | 1.0 |
+| d | 4.0 | 1.0 |
+| c | 10.0 | 1.0 |
+| mul | -6.0 | 1.0 |
+| a | 2.0 | -3.0 |
+| b | -3.0 | 2.0 |
+
+The relu passes because d is positive. The add sends its gradient to both inputs. The mul sends b times the gradient to a and a times the gradient to b, which gives -3 and 2. The printed values match the table.
+
+The loop runs from the root down to index 0, so it visits only nodes at or before the root. A node pushed after the root keeps a zero gradient; that is correct for an unused branch but wrong if the root is not the last node on the tape. The gradient array holds one Float per node, so memory grows with the graph.
+
 ## Lean 4 Notes
 
 **State without mutation.** `StateM σ α` is a function from a state of type `σ` to a pair: a result of type `α` and a new state. A `do` block in `StateM` joins such functions and passes the state from each to the next. Three operations reach the state:
@@ -154,4 +181,4 @@ Gradients after backward:
 
 ## Using It
 
-Add an operation such as `tanh`: add a constructor to `Op`, a function that pushes the node, and a case in `backward`. Lean reports `Missing cases` in `backward` until you add the case. With `vadd`, `vmul`, and an activation function you can build one neuron, compute the gradient of a loss, and write a small training loop.
+Add operations such as `sub`, `div`, and `tanh`: add a constructor to `Op`, a function that pushes the node, and a case in `backward`. Lean reports `Missing cases` in `backward` until you add the case. With `vadd`, `vmul`, and an activation function you can build one neuron, compute the gradient of a loss, and write a small training loop.

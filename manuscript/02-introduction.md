@@ -63,15 +63,26 @@ After 2nd (+): has-disease: 0.7848, healthy: 0.2152  -> MAP: has-disease
 
 ## What each chapter needs
 
-| Chapter | Needs beyond Lean | Output in this book |
-|---|---|---|
-| Bayes, triple store, BM25, summarizer, vector store, Hopfield, symbolic math, autograd | Nothing | Real run, complete |
-| Apple Foundation Models | macOS, Apple Intelligence, the `fm` tool | Real run |
-| Lightpanda | The `lightpanda` program | Real run, cut short |
-| Ollama | A local Ollama server and one model | Real run |
-| Gemini | `GOOGLE_API_KEY` | Real run |
-| SPARQL | Internet access | Real run |
-| Web search (Exa, Brave) | Two API keys | Real run, cut short |
+| Chapter | Needs beyond Lean | Lean feature shown | Output in this book |
+|---|---|---|---|
+| Bayes | Nothing | type classes, implicit parameters | Real run, complete |
+| Triple store | Nothing | `Option` in `do`, `Coe` | Real run, complete |
+| BM25 | Nothing | folds, `Nat` and `Float` conversions | Real run, complete |
+| Summarizer | Nothing | `Std.HashMap`, nested folds | Real run, complete |
+| Vector store | Nothing | `abbrev`, pipelines, `Float` | Real run, complete |
+| Hopfield | Nothing | `Fin`, `Array.ofFn`, `native_decide` | Real run, complete |
+| Symbolic math | Nothing | `Rat`, `OfNat`, recursion on `Nat` | Real run, complete |
+| Autograd | Nothing | `StateM`, inductive types | Real run, complete |
+| Apple Foundation Models | macOS, Apple Intelligence, the `fm` tool | `IO.Process`, `IO` errors | Real run |
+| Lightpanda | The `lightpanda` program | `IO.Process`, pure string functions | Real run, cut short |
+| Ollama | A local Ollama server and one model | JSON, `Except`, `IO.ofExcept` | Real run |
+| Gemini | `GOOGLE_API_KEY` | `Except` path, `let` with fallback | Real run |
+| SPARQL | Internet access | `mapM`, JSON arrays | Real run |
+| Web search (Exa, Brave) | Two API keys | structures, `ToString`, chained `Except` calls | Real run, cut short |
+
+Chapter 19 lists the errors I hit while writing these programs. If a file does not compile, start there, then check two environment facts: `lean --version` matches 4.35.0, and the external binary the chapter names is on your `PATH`. The six network chapters need accounts or keys, and some charge for use. `#eval` lines run when an editor checks a file, so keep paid calls behind `main`.
+
+`lean --run` interprets the file after it checks it, so a program starts slowly. Chapter 18 shows the compiled path with Lake, which matters when you run a program many times.
 
 The six network chapters all need `curl`, which macOS includes.
 

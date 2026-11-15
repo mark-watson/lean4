@@ -10,6 +10,8 @@ A vector store holds texts with their embeddings and finds the entries closest t
 
 This program uses four-dimensional vectors that I wrote by hand, so the results are easy to check. Real embeddings come from a model and have hundreds or thousands of dimensions.
 
+Cosine divides by both norms, so only direction matters. Two vectors `(1, 0)` and `(100, 0)` have cosine 1; their dot product is 100. Without the norms, a long vector would dominate the ranking even when it points elsewhere.
+
 ## The Code
 
 ```lean
@@ -71,6 +73,25 @@ def main : IO Unit := do
 - `VectorStore` is another name for a hash map from an id to a pair of text and vector. Because the function is named `VectorStore.search`, `main` can call `store.search`.
 - `(∅ : VectorStore)` is an empty store. `|>.insert` calls `insert` on the result of the line above, so five inserts read as a list.
 - `store.toList` returns the entries in no fixed order. The sort fixes the order by score, and `take k` keeps the best `k`.
+
+`zip` stops at the shorter array with no error, so a 4D query against an 8D entry compares only four products while `norm` still uses all eight values of the entry. The score is wrong but the program prints it. Check dimensions when you load real embeddings. Scores that compare equal keep the unspecified hash-map order after `mergeSort`, so a tie can print in any order; `search` does not break ties by id.
+
+## The Geometry
+
+| Pair | Cosine |
+|---|---|
+| queen, king | 0.779 |
+| queen, princess | 0.996 |
+| queen, apple | 0.166 |
+| queen, banana | 0.164 |
+| king, princess | 0.725 |
+| king, apple | 0.140 |
+| king, banana | 0.156 |
+| princess, apple | 0.181 |
+| princess, banana | 0.196 |
+| apple, banana | 0.875 |
+
+The hand-written vectors place royal words on the first two axes and fruit on the last two. Queen and princess are near copies (0.996), king shares the first axis, and apple and banana share the last two. The printed query scores follow this table.
 - `for (score, id, text) in ...` takes each triple apart in the loop header.
 
 ## Lean 4 Notes
@@ -106,4 +127,4 @@ Query 2: Sweet fruit concept #[0.05, 0.10, 0.85, 0.90]
 
 ## Using It
 
-To store real embeddings, get a vector for each text from an embedding API and insert it. The Ollama and Gemini chapters show how to call such services. The search compares the query with every entry. That is fast enough for a few thousand entries.
+To store real embeddings, get a vector for each text from an embedding API and insert it. The Ollama and Gemini chapters show how to call such services. The search compares the query with every entry. That is fast enough for a few thousand entries. Try this: replace the five hand-written vectors with embeddings from Ollama or Gemini, then check that queen and king still rank above apple for a royal query.

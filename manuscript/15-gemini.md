@@ -52,6 +52,34 @@ def main : IO Unit := do
 - The program passes the key to `curl` in a header, not in the URL.
 - The `match` at the end adds the raw reply to the error message. When the API returns an error object in place of an answer, you see what the API said.
 
+## The Response
+
+| Path | Holds |
+|---|---|
+| `candidates` | list of replies; empty when a safety filter blocks the prompt |
+| `candidates[0].content` | the reply content object |
+| `content.parts` | list of parts, usually one text part |
+| `parts[0].text` | the answer text |
+| `candidates[0].finishReason` | why generation stopped |
+| `usageMetadata` | token counts for the request |
+
+A blocked prompt returns no candidates, so `getArrVal? 0` fails with a missing field. The final `match` prints the raw reply, which includes the block reason.
+
+## Generation Options
+
+Add a `generationConfig` object next to `contents`:
+
+```text
+"generationConfig": {
+  "temperature": 0.2,
+  "maxOutputTokens": 256
+}
+```
+
+`maxOutputTokens` caps the reply and lowers cost; `temperature` trades determinism for variety. `responseMimeType` can request JSON, and `responseSchema` constrains it. The API documents the exact field names for the current model.
+
+The API error object has `code`, `message`, and `status` fields. Read `error.message` and `error.status` when they exist, so an invalid key and a retired model produce different messages. The raw reply already shows them.
+
 ## Lean 4 Notes
 
 **A `let` that can fail.** A `let` with a pattern on its left side needs a plan for values that do not match. The form is:
@@ -92,4 +120,4 @@ $ lean --run Gemini.lean
 
 ## Using It
 
-Pass a model name as the second argument to `gemini`. Google retires model names over time. If the default model in this file stops working, the error message will include the reply from the API, and you can replace the name.
+Pass a model name as the second argument to `gemini`. Google retires model names over time. If the default model in this file stops working, the error message will include the reply from the API, and you can replace the name. Try this: send `contents` with two entries, the first with `"role": "user"` and the second with `"role": "model"` and the earlier answer, then add a new user turn.

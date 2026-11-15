@@ -4,9 +4,13 @@ My book *Little Bits of Common Lisp* collects short, complete Common Lisp progra
 
 Lean 4 is a functional programming language and a theorem prover. Most Lean books start with proofs. This one starts with programs. Each chapter lists one working file, explains the Lean features it uses, and shows the output.
 
-Dear reader, you have probably heard from Lean 4 as a system for mathematical proofs. This is not our purpose in this book! My interest in Lean as a programming language was inspired by reading this free book by David Thrane Christiansen on Lean [Functional Programming in Lean](https://lean-lang.org/functional_programming_in_lean/) that I recommend to you: short, sweet, and fascinating.
+Dear reader, you may have heard that Lean 4 is a system for mathematical proofs. This book uses it as a programming language. My interest in Lean as a programming language came from reading David Thrane Christiansen's free book on Lean, [Functional Programming in Lean](https://lean-lang.org/functional_programming_in_lean/), which I recommend: short, clear, and rewarding.
 
 You can read the chapters in any order. If you are new to Lean, read "A Short Tour of Lean 4" first.
+
+The chapters fall into three groups. Start with the tour and the eight pure programs, which need nothing but Lean: Bayesian inference, a triple store, BM25, a summarizer, a vector store, a Hopfield network, symbolic calculus, and automatic differentiation. The six chapters that follow call an external tool or service: Apple's on-device model, Lightpanda, Ollama, Gemini, SPARQL, and web search. The last three chapters cover Lake, common errors, and next steps.
+
+No Lean experience is needed, though some experience with functional programming helps. Every listing is an exact copy of a file that ran under Lean 4.35.0, so the output printed here is what you get. The helpers `fixed` and `run` repeat in several files on purpose: each file stands alone, so you can copy one without a project.
 
 You can find my other books, software, and articles at <https://markwatson.com>. I have worked in the general field of AI since 1982.
 
@@ -16,13 +20,13 @@ Dear reader, I thought that we might start by comparing Lean 4 with Python:
 
 ### A program is also a claim (Lean) vs. a program is an instruction (Python)
 
-Lean lives inside the Curry–Howard correspondence: a term of type `T` is a proof of `T`. Writing `estimatePi` isn't just "make the machine print a number"; it's constructing an object the kernel will accept. The type checker is not a linter — it is an authority. Python's philosophy is the opposite: code is a message to the interpreter and to the next human reader, and its meaning is established by *running* it. In Python, correctness is discovered empirically; in Lean, correctness is asserted up front and the compiler refuses to proceed until you've justified it.
+Lean lives inside the Curry–Howard correspondence: a term of type `T` is a proof of `T`. Writing `estimatePi` isn't just "make the machine print a number"; it's constructing an object the kernel will accept. The type checker is not a linter; it is an authority. Python's philosophy is the opposite: code is a message to the interpreter and to the next human reader, and its meaning is established by *running* it. In Python, correctness is discovered empirically; in Lean, correctness is asserted up front and the compiler refuses to proceed until you've justified it.
 
 ### Totality vs. partiality
 
-Lean will not accept a function it cannot prove terminates. That is why our `arctanSeries` needed a `remaining` counter that structurally decreases — the `k`-increasing loop had to be re-expressed so the kernel could see a well-founded measure. Python has no such obligation: `while True:` is legal, and an infinite loop is a runtime problem, not a type error.
+Lean will not accept a function it cannot prove terminates. That is why our `arctanSeries` needed a `remaining` counter that structurally decreases, so the `k`-increasing loop had to be re-expressed for the kernel to see a well-founded measure. Python has no such obligation: `while True:` is legal, and an infinite loop is a runtime problem, not a type error.
 
-This is a deep design difference, not a nuisance. Totality pushes you toward folds, structural recursion, and induction-shaped code — the same shapes that make proofs easy. Python's freedom pushes you toward mutable state, sentinel loops, and exceptions. Lean's friction is *where the guarantees live*; Python's frictionlessness is *where the iteration speed lives*.
+This is a deep design difference, not a nuisance. Totality pushes you toward folds, structural recursion, and induction-shaped code: the same shapes that make proofs easy. Python's freedom pushes you toward mutable state, sentinel loops, and exceptions. Lean's friction is *where the guarantees live*; Python's frictionlessness is *where the iteration speed lives*.
 
 ### Purity and explicit effects
 

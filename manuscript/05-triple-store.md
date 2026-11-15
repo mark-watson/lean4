@@ -4,6 +4,23 @@ File: `TripleStore.lean`
 
 A triple is a fact with three parts: subject, predicate, object. "Socrates is a philosopher" is the triple `(socrates, is-a, philosopher)`. This program stores triples in a list and answers queries that contain variables. A query with two patterns that share a variable is a join.
 
+The store holds ten triples:
+
+| Subject | Predicate | Object |
+|---|---|---|
+| socrates | is-a | philosopher |
+| socrates | lives-in | athens |
+| plato | is-a | philosopher |
+| plato | lives-in | athens |
+| descartes | is-a | philosopher |
+| descartes | lives-in | paris |
+| monet | is-a | painter |
+| monet | lives-in | paris |
+| voltaire | is-a | writer |
+| voltaire | lives-in | paris |
+
+RDF names these parts subject, predicate, and object. This program uses strings for all three and one graph. It does not handle blank nodes, datatype literals such as `"42"^^xsd:integer`, or named graphs.
+
 ## The Code
 
 ```lean
@@ -80,10 +97,14 @@ def main : IO Unit := do
 
 - A `Term` is a constant or a variable. The Common Lisp version tests each symbol at run time to see if its name starts with `?`. Here that test runs once, when a string becomes a `Term`.
 - `instance : Coe String Term` defines that conversion. Where Lean expects a `Term` and finds a `String`, it applies `coe`. That is why `main` can write a pattern as three plain strings.
+
+The conversion runs when the program runs, and it decides by the first character. A constant cannot begin with `?`, and a misspelled variable name becomes a new variable instead of an error. For a fixed vocabulary, use a `Term` constructor directly and let the compiler check the name.
 - An `Env` is a list of bindings from variable names to values.
 - `matchTerm` returns `Option Env`. A constant matches only an equal value. A bound variable matches only the value it is bound to. A free variable matches any value and adds a binding. `none` means no match.
 - `matchTriple` is a `do` block in `Option`. Each `←` passes the bindings to the next step. If any part fails, the result is `none`.
 - `query` takes the first pattern and tries it against every triple for every set of bindings found so far. `filterMap` keeps the `some` results and drops each `none`. `flatMap` joins the lists into one. Then `query` calls itself on the rest of the patterns.
+
+`query` joins patterns left to right. Each pattern filters the current binding list, so a selective pattern first costs less than a broad one. The cost is O(patterns × triples × bindings), because every pattern scans the whole store. In Query 2 either pattern returns three people, so the order does not matter; with a larger store, start with the predicate that has fewer triples. Try this: swap the two patterns in Query 2 and print the binding count after the first pattern.
 - Lean accepts only functions that it can show will stop, unless you mark them `partial`. `query` calls itself on a shorter list each time, and Lean finds that proof with no help.
 
 ## Lean 4 Notes
@@ -101,7 +122,7 @@ def matchTriple' (pat : Pattern) (triple : Triple) (env : Env) :
     | some env => matchTerm env pat.2.2 triple.2.2
 ```
 
-Each `let env ← ...` line in the original stands for one `match` with a `none => none` case. Note that each line defines a new `env` that hides the one before it. Lean allows this, and it is common in `do` blocks.
+Each `let env ← ...` line in the original stands for one `match` with a `none => none` case. Note that each line defines a new `env` that hides the one before it. Lean allows this, and it is common in `do` blocks. The shadowing is deliberate: each step must see the bindings from the step before it, and reusing the old name would mislead a reader.
 
 **Coercions.** `Coe String Term` is a type class instance like `ToString`. Lean uses it when the type it expects and the type it finds differ. In `main`, the list of patterns has the type `List Pattern`, so Lean expects a `Term` at each position of each triple and inserts the conversion. The conversion is an ordinary function. It runs when the program runs.
 
@@ -134,6 +155,8 @@ Query 3: All people in Paris and their occupations:
   monet is a painter in Paris
   voltaire is a writer in Paris
 ```
+
+`query` returns environments, not answers. To print one value per person, map `Env.get "?who"` over the results and call `eraseDups`; the order follows the store. Query 3 prints each person once because each has one occupation in the store. Try this: add a second occupation for descartes and use `eraseDups` to remove the duplicate.
 
 ## Using It
 

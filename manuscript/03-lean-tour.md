@@ -45,6 +45,20 @@ A `List` is a linked list. An `Array` gives fast access by index. `fun n => n * 
 
 `arr[1]!` reads index 1 and stops the program with an error if the index is out of range. A tuple has fields `.1` and `.2`. A triple `(a, b, c)` is the pair `(a, (b, c))`, so its third part is `.2.2`.
 
+## String helpers
+
+The standard library has the string functions the later chapters use:
+
+```lean
+#eval "a,b,c".splitOn ","        -- ["a", "b", "c"]
+#eval "  x  ".trimAscii.toString -- "x"
+#eval "ab".startsWith "a"       -- true
+```
+
+`splitOn` returns the pieces between each separator. `trimAscii` returns a slice, so `toString` copies it. `startsWith` returns a `Bool`. The Lightpanda and BM25 chapters build on these calls.
+
+Try this: split `"one two"` on a space and count the pieces.
+
 ## Structures
 
 A structure is a record with named, typed fields.
@@ -62,6 +76,64 @@ def Point.norm (p : Point) : Float := (p.x * p.x + p.y * p.y).sqrt
 ```
 
 I named the function `Point.norm`, so I can call it as `p.norm` on any `Point`.
+
+## Type classes and instances
+
+A type class names operations that a type may support. `ToString` has one operation, `toString`. Square brackets in a signature ask for an instance:
+
+```lean
+structure Money where
+  cents : Nat
+
+instance : ToString Money where
+  toString m := s!"{m.cents} cents"
+
+def showTwice [ToString α] (x : α) : String := s!"{x} {x}"
+
+#eval showTwice (Money.mk 250)   -- "250 cents 250 cents"
+```
+
+`showTwice` works for any type with a `ToString` instance. Lean searches the instances it knows when it checks the call. `deriving` can write some instances for you, as `Inhabited` in the Bayes chapter.
+
+Try this: add a `ToString` instance for `Shape` and print a shape with `showTwice`.
+
+## abbrev and dot calls
+
+`abbrev` gives a type a second name. The two names are the same type, so every function on the original type still works. A function defined in the namespace of the second name can be called with a dot when the argument has that type:
+
+```lean
+abbrev Point2 := Nat × Nat
+
+def Point2.total (p : Point2) : Nat := p.1 + p.2
+
+def pairTotal (p : Point2) : Nat := p.total
+
+#eval pairTotal (3, 4)   -- 7
+```
+
+Dot calls need the type of the argument, so name a parameter or give a type ascription. This is how `Env.get` works in the triple store chapter.
+
+Try this: add `Point2.flip` and call it on `(3, 4)`.
+
+## Coercions
+
+`Coe` tells Lean how to convert one type to another when the expected type differs. The triple store uses it to turn a string into a `Term`:
+
+```lean
+structure Celsius where
+  degrees : Float
+
+instance : Coe Float Celsius where
+  coe d := ⟨d⟩
+
+def boiling : Celsius := (100.0 : Float)
+
+#eval boiling.degrees   -- 100.000000
+```
+
+Lean inserts `coe` only when it knows the expected type. The conversion runs at run time, so a bad rule can hide a mistake.
+
+Try this: remove the `Coe` instance and read the error at `boiling`.
 
 ## Inductive types and pattern matching
 
@@ -99,6 +171,35 @@ def both (a b c : Nat) : Option Nat := do
 ```
 
 Inside a `do` block, `let x ← e` runs `e` and names its result. If `e` is `none`, the whole block returns `none` and the later lines do not run. The same `do` syntax works for `Except`, which carries an error message in place of `none`, and for `IO`, which performs input and output.
+
+## More monads: Except and StateM
+
+`do` works for any monad, not only `Option`. `Except` carries an error message:
+
+```lean
+def half (n : Nat) : Except String Nat :=
+  if n % 2 = 0 then .ok (n / 2) else .error s!"{n} is odd"
+
+def halves (xs : List Nat) : Except String (List Nat) := xs.mapM half
+
+#eval halves [2, 4]   -- Except.ok [1, 2]
+#eval halves [2, 3]   -- Except.error "3 is odd"
+```
+
+`mapM` applies a failing function to every element and stops at the first error. `StateM` passes a state from step to step:
+
+```lean
+def count : StateM Nat Nat := do
+  let n ← get
+  set (n + 1)
+  return n
+
+#eval count.run 0   -- (0, 1)
+```
+
+The result is the returned value and the final state. The Autograd chapter uses `StateM (Array Node)` for its tape.
+
+Try this: write a `StateM` step that doubles the state and returns the old value.
 
 ## Loops and local variables
 
@@ -147,6 +248,24 @@ Lean has several number types, and it never converts between them for you.
 A number literal with no other hint is a `Nat`. Division on `Nat` drops the remainder, and subtraction on `Nat` stops at zero. `(7 : Rat)` is a type ascription: it tells Lean which type the literal has. `Int` has negative numbers, `Rat` has exact fractions, and `Float` is a 64-bit floating point number.
 
 To convert, call a function: `n.toFloat` for a `Nat`, `Float.ofInt i` for an `Int`. You will see these calls in most of the programs.
+
+## Sorting and exact fractions
+
+`mergeSort` takes a comparison function that returns a `Bool`. It keeps equal elements in their original order:
+
+```lean
+#eval [3.0, 1.0, 2.0].mergeSort (fun a b => a ≥ b)  -- [3.000000, 2.000000, 1.000000]
+```
+
+`Rat` keeps fractions exact, so equality is reliable where `Float` is not:
+
+```lean
+#eval (1/3 : Rat) + 1/6   -- (1 : Rat)/2
+```
+
+The symbolic math chapter uses `Rat` for coefficients. Its four checked examples depend on this exactness. `0.1 + 0.2 == 0.3` is false for `Float`, as it is in most languages.
+
+Try this: compute `1/3 + 1/6` as a `Float` and compare the printed result with the `Rat` result.
 
 ## Bool and Prop
 
@@ -206,3 +325,23 @@ def fixed (x : Float) (d : Nat := 4) : String :=
 ```
 
 It scales the number by `10 ^ d`, rounds it to a natural number `n`, and prints `n / 10 ^ d`, a point, and `n % 10 ^ d` padded with zeros on the left. Subtraction on `Nat` stops at zero, so `d - frac.length` is never negative.
+
+## Cheat sheet
+
+| Construct | Where to see it |
+|---|---|
+| `[ToString α]`, `instance` | Bayes, Search |
+| `Coe` | Triple store |
+| `do` in `Option` | Triple store |
+| `Std.HashMap` | Summarizer, Vector store |
+| `abbrev`, `\|>.` | Vector store, Autograd |
+| `Fin`, `Array.ofFn` | Hopfield |
+| `Rat`, `OfNat` | Symbolic math |
+| `StateM` | Autograd |
+| `IO.Process.output` | Apple, Lightpanda |
+| `Json`, `Except` | Ollama, Gemini, SPARQL, Search |
+| `mapM` | SPARQL |
+| `structure` | Search |
+| `native_decide` | Hopfield, Symbolic math |
+
+Use `#check` when you need the full type of a name. In the Bayes chapter, `#check @normalize` prints the implicit type parameter that the source does not declare.

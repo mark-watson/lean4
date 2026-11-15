@@ -141,13 +141,35 @@ def main : IO Unit := do
 ## How It Works
 
 - `normalize` sorts the terms by exponent, adds the coefficients of terms that share an exponent, and drops zero terms. Every operation ends with `normalize`, so two equal polynomials are always the same list. That lets `=` compare them.
+
+`normalize` has an invariant: exponents descend, exponents are unique, and no coefficient is zero. The invariant implies `normalize (normalize terms) = normalize terms`; chapter 20 sketches a proof of that theorem. `Poly.degree` reads the head exponent, so an empty list has no degree (`none`).
 - You can call the functions named `Poly.add`, `Poly.deriv`, and so on as `p.add q` and `p.deriv`.
 - `deriv` and `integ` take a count `n` and match on it. `0` returns the polynomial. `n + 1` does one step and calls the function again with `n`. The `:= 1` in the type gives the count a default, so `p.deriv` is the first derivative and `p.deriv 2` is the second.
+
+`integ` drops the constant of integration, so `p.integ.deriv` returns `p` and not the general antiderivative. The checked example uses that convention.
 - `(e : Rat) * c` converts the natural number `e` to a rational before it multiplies.
 - `Bound` is an inductive type for the limits of a definite integral: a rational number, π, or e. `instance : OfNat Bound n` lets a number literal such as `0` stand for a `Bound`.
 - `eval` computes with `Rat` and gives exact answers. `evalFloat` computes with `Float` for the bounds π and e, which are not rational.
 - `isCriticalPoint` tests if the derivative is exactly zero. The Common Lisp version compares a float with a tolerance.
+
+Exact arithmetic finds rational roots only: for a polynomial with an irrational critical point, `isCriticalPoint` returns false. A numeric version would compare with a tolerance, as the Common Lisp program does.
 - Lean checks the four `example` lines at compile time. The third states that the derivative of the integral of `p` is `p`. `native_decide` can check these because `Rat` arithmetic is exact. `Float` arithmetic is not: in Lean, as in most languages, `0.1 + 0.2 == 0.3` is false.
+
+## Multiplication
+
+Multiplication is the natural next operation. Multiply every term of `p` by every term of `q`, add the exponents, multiply the coefficients, and normalize:
+
+```lean
+def Poly.mul (p q : Poly) : Poly :=
+  normalize (p.flatMap fun (e1, c1) =>
+    q.map fun (e2, c2) => (e1 + e2, c1 * c2))
+
+example : p.mul q = poly [3, 5, 3, 10] := by native_decide
+example : (p.mul q).deriv = (p.deriv.mul q).add (p.mul q.deriv) := by
+  native_decide
+```
+
+For `p = 3x^2 - x + 5` and `q = x + 2`, the product is `3x^3 + 5x^2 + 3x + 10`. The first example checks it at compile time. The second checks the product rule: the derivative of the product equals the derivative of `p` times `q` plus `p` times the derivative of `q`.
 
 ## Lean 4 Notes
 
@@ -189,6 +211,8 @@ x=1/6 critical? true  x=0? false
 
 The integral from 0 to 1 is exactly 11/2. The program prints it as a `Float` because `definite` also accepts π and e as bounds.
 
+The printed form `3x^2 + -1x + 5` comes from `Poly.toString`, which joins every term with ` + ` and prints the coefficient as it is. The output is correct but reads poorly. A sign-aware printer tests the sign of each coefficient and writes ` - x` instead of ` + -1x`; that is a small change to `Poly.toString` and a useful exercise.
+
 ## Using It
 
-Add polynomial multiplication: multiply each term of `p` by each term of `q`, add the exponents, multiply the coefficients, and call `normalize`. Then add an `example` that checks the product rule for `p` and `q`. To print `3x^2 - x + 5` in place of `3x^2 + -1x + 5`, change `Poly.toString` to test the sign of each coefficient.
+Add polynomial division, or a numeric version of `isCriticalPoint` that accepts a tolerance. Then change `Poly.toString` to test the sign of each coefficient and print `3x^2 - x + 5`.

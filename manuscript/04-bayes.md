@@ -81,6 +81,24 @@ def main : IO Unit := do
 - `Hypothesis` and `TestResult` are inductive types. The Common Lisp version uses symbols here. With inductive types, Lean checks that `likelihood` has a case for each of the four pairs.
 - `instance : ToString Hypothesis` tells Lean how to print a hypothesis. String interpolation calls it.
 
+`mapHypothesis` scans with `>`, so on an exact tie it keeps the earlier hypothesis, which is the first in the list. Ties are rare with real likelihoods but common with hand-set priors. `fixed` rounds for display only; it does not change the inference.
+
+## Checking the Numbers
+
+After one positive test, the numerator for `hasDisease` is 0.01 * 0.95 = 0.0095. The numerator for `healthy` is 0.99 * 0.05 = 0.0495. Their sum is 0.0590, so the posterior is 0.0095 / 0.0590 = 0.1610. The base rate enters through the small numerator for the sick group.
+
+The second test applies the same rule to the first posterior. Before normalization the weights are 0.1610 * 0.95 = 0.1530 and 0.8390 * 0.05 = 0.0420. Their sum is 0.1950, so the result is 0.7848. Two positive tests are enough to change the MAP.
+
+`update` applies one test at a time, but two calls give the same posterior as one call that multiplies both likelihoods, because each step multiplies and then divides by the total. The program relies on that identity without stating it.
+
+| Prior P(hasDisease) | Posterior after one positive test |
+|---|---|
+| 1% | 0.1610 |
+| 10% | 0.6786 |
+| 50% | 0.9500 |
+
+Predict each row before you run the program, then check it. A common disease needs less evidence to reach a high posterior; a rare one needs a second test. Try this: change the prior to 10% and confirm the first row of the table.
+
 ## Lean 4 Notes
 
 **Implicit type parameters.** The signature of `normalize` mentions `α` but never declares it. Lean declares it for you. `#check` prints the full type:

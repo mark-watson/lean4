@@ -4,6 +4,19 @@ File: `Lightpanda.lean`
 
 Many web pages build their content with JavaScript, and `curl` returns only the empty page. Lightpanda is a headless browser that loads a page, runs its JavaScript, and prints the result as HTML or Markdown.
 
+`curl` returns the HTML the server sends. A page that builds its content with JavaScript sends an empty shell, so the text is missing even though the request succeeded. Lightpanda loads the page, runs the scripts, and prints the resulting tree. It uses little memory compared with a full browser, which matters when you fetch many pages.
+
+## Dump Formats
+
+| Format | Use |
+|---|---|
+| `html` | raw DOM after scripts, for link extraction |
+| `markdown` | text for an LLM or a summary |
+| `semantic_tree` | structured tree with roles and text |
+| `semantic_tree_text` | compact text version of the tree |
+
+`main` asks for markdown for the page and html for the links. The semantic tree is better when you need headings, lists, or link roles rather than raw tags.
+
 ## The Code
 
 ```lean
@@ -32,6 +45,8 @@ def main : IO Unit := do
 - `lightpanda` starts the browser with `IO.Process.output`, the same call as in the last chapter. The `dump` parameter picks the output format and defaults to `"html"`.
 - `links` finds each link target with string functions alone. `splitOn "href=\""` cuts the page at every `href="`. `drop 1` removes the text before the first link. For each piece that remains, `takeWhile (· ≠ '"')` keeps the characters up to the closing quote.
 - `links` is a pure function. Its type has no `IO`, so you can test it with `#eval` on a short string.
+
+`links` is a string split, not a parser. It misses single-quoted `href='...'`, relative URLs that need a base, duplicate targets, and links that scripts build from data. It also keeps fragments and stylesheet paths, as the output shows. The semantic tree output gives structured links, and a real crawler should read it rather than split HTML.
 
 ## Lean 4 Notes
 
@@ -71,3 +86,5 @@ $ lean --run Lightpanda.lean
 ## Using It
 
 Pass the Markdown output to one of the LLM chapters to summarize a page. Filter `links` to keep the targets that start with `https://`, then fetch each one to build a small crawler.
+
+Before you crawl, read the site's robots.txt and keep the request rate low. A headless browser is heavier than `curl` even when Lightpanda is small, and many sites rate-limit or block automated fetches. Try this: fetch two pages, deduplicate the links with `eraseDups`, keep only targets that start with `https://`, and pass the Markdown to the Ollama chapter for a summary.

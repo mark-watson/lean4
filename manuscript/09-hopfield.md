@@ -105,6 +105,16 @@ def main : IO Unit := do
 - `energy` ends with `Float.ofInt sum * -0.5`. I first wrote `-0.5 * Float.ofInt sum` on that line. Lean read the leading minus as a subtraction from the expression on the line above and reported a syntax error.
 - The `example` line states that recall from the noisy pattern returns `patternX`. `native_decide` runs the code at compile time to check it. If you change the weights or the noise so that recall fails, the file does not compile.
 
+The classical estimate for a network of N units is about 0.138 N stored patterns. Sixteen units hold about 2.2 patterns, so two patterns fit and three is at the edge. The update rule uses `sum ≥ 0`, so a zero weighted input picks +1. Asynchronous updates change one unit at a time and guarantee that the energy does not increase; synchronous updates can oscillate between two states.
+
+| State | Energy, two patterns |
+|---|---|
+| patternX | -144.0 |
+| noisy | -52.0 |
+| recalled | -144.0 |
+
+The noisy pattern has higher energy than the stored pattern. Recall returns to the stored pattern and its energy. A damaged state that lands in another minimum can have the same energy as a stored pattern, which is why energy alone does not prove recovery.
+
 ## Lean 4 Notes
 
 **Three ways to index an array.** Lean has three forms, and they differ in what happens when the index is out of range.
@@ -153,7 +163,54 @@ Recalled Associative Memory (Energy: -144.0):
 Recovered perfectly? true
 ```
 
-The noisy pattern has higher energy than the stored pattern. Recall returns to the stored pattern and its energy.
+The table above lists the same three energies. Recall returns to the stored pattern and its energy.
+
+## Testing Recall
+
+The hard-coded noisy pattern is one case. A check over every 3-bit flip shows the size of the basin:
+
+```lean
+def bitFlips (p : Pattern) (bits : List Nat) : Pattern :=
+  bits.foldl (fun q i => q.set! i (-q[i]!)) p
+
+def allThreeFlips (p : Pattern) : List Pattern :=
+  ((List.range p.size).flatMap fun i =>
+    (List.range p.size).flatMap fun j =>
+      (List.range p.size).map fun k => (i, j, k)).filterMap
+    fun (i, j, k) =>
+      if i < j && j < k then some (bitFlips p [i, j, k]) else none
+
+example : (allThreeFlips patternX).length = 560 := by native_decide
+example : ((allThreeFlips patternX).filter
+    fun p => hopfieldRecall weights p == patternX).length = 520 := by
+  native_decide
+```
+
+Forty of the 560 three-bit flips do not recover `patternX`. The single case in `main` is therefore not representative of all damage at that distance.
+
+To see crosstalk, add a third pattern and train again:
+
+```lean
+def patternY : Pattern := #[ 1, -1, -1, -1,
+                             1, -1, -1, -1,
+                             1,  1, -1, -1,
+                             1, -1, -1, -1]
+
+def weights3 : Weights := train [patternX, patternO, patternY] 16
+```
+
+With `weights3`, recall from the same noisy pattern returns a state two bits from `patternX` with energy -138.0, equal to the energy of `patternX`, so `Recovered perfectly?` prints `false`. A vertical third pattern (`patternI`) recovers `patternX` in the same setup. The outcome depends on the pattern, not on a hard capacity limit.
+
+```text
+Recalled Associative Memory (Energy: -138.0):
+# . . .
+. # # .
+. # # .
+# . . .
+Recovered perfectly? false
+```
+
+The last column of the first and last rows flipped, so the state is two bits from `patternX`.
 
 ## Using It
 
